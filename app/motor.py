@@ -1,0 +1,18 @@
+import json
+
+def processar(texto):
+    d=json.loads(texto)
+    if not isinstance(d,dict):
+        raise ValueError("Informe um objeto JSON.")
+    vals={}
+    for k in ("impressoes","cliques","conversoes"):
+        v=d.get(k)
+        if v is not None and (type(v) is not int or not 0<=v<=10**12):
+            raise ValueError("Contagem inválida: "+k)
+        vals[k]=v
+    i,c,v=(vals[k] for k in ("impressoes","cliques","conversoes"))
+    if (i is not None and c is not None and c>i) or (c is not None and v is not None and v>c):
+        raise ValueError("Contagens incompatíveis com o modelo de eventos únicos.")
+    return {"contagens":vals,"ctr_pct":round(c/i*100,4) if i and c is not None else None,
+            "conversao_por_clique_pct":round(v/c*100,4) if c and v is not None else None,
+            "limite":"Indicadores descritivos; não inferem causalidade ou atribuição."}

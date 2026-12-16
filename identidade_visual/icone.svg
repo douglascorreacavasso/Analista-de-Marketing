@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Analista de Marketing">
+<title>Analista de Marketing</title>
+<rect x="5" y="5" width="118" height="118" rx="24" fill="#0A1428" stroke="#FBBF24" stroke-width="3"/>
+<rect x="10" y="10" width="108" height="108" rx="20" fill="none" stroke="#243851" stroke-width="1.5"/>
+<polyline points="28,34 28,99 102,99" fill="none" stroke="#FBBF24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="42,91 42,76" fill="none" stroke="#FBBF24" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="61,91 61,65" fill="none" stroke="#FBBF24" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="80,91 80,49" fill="none" stroke="#FBBF24" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="39,62 57,49 72,53 96,30" fill="none" stroke="#FDE68A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="83,30 96,30 96,43" fill="none" stroke="#FDE68A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
