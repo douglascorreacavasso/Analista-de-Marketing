@@ -70,3 +70,10 @@ Lotes duplicados e correções de métrica; dados ausentes e zero real; mistura 
 
 ## Identidade visual e distribuição
 Nome de repositório recomendado: `Analista-de-Marketing`. Nome de aplicativo: **Analista de Marketing**. Identidade gráfica: gráfico de barras e curva de evolução, representando evidências e aprendizado. Paleta principal #FBBF24, destaque #FDE68A, fundo azul-noite. Ícone vetorial original em [identidade/analista-marketing/icone.svg](identidade/analista-marketing/icone.svg); formatos de distribuição e vínculo ao programa definidos em ESTRUTURA-REPOSITORIOS.md. A marca e os nomes finais ficam sujeitos à aprovação do autor.
+
+## Revisão V1.2 — posicionamento de controles e integração opcional FOTON
+Repositório real: https://github.com/douglascorreacavasso/Analista-de-Marketing. Fundação V0.1 existente; layout abaixo é alvo de desenvolvimento, não captura real.
+
+Topo Importar, Validar dados, Selecionar período, Gerar relatório, Exportar feedback; esquerda filtros produto, campanha, canal, receita; centro KPIs, gráficos e laboratório A/B; direita cobertura, hipóteses, métodos, avisos e recomendações; rodapé importação/progresso. Botões Novo experimento, Fixar plano, Avaliar, Comparar, Aprovar recomendação pelo gerente. Grafo local de técnicas, versões, dados e decisões; efeitos FOTON identificados por receita/versão quando houver, sem atribuição causal automática.
+
+O editor FOTON não substitui a responsabilidade do especialista. Para aprendizado, aproveitar princípios de grafo ponderado do LAB_Arch-Neural-v15, com adaptador próprio e histórico privado; não importar memória de conversas ou executar código arbitrário. O aprendizado precisa de evidência, validação, versão e rollback. Ícone da aplicação permanece próprio. Nenhuma integração automaticamente operacional nesta revisão.
