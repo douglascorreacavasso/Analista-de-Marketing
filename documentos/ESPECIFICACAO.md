@@ -77,3 +77,7 @@ Repositório real: https://github.com/douglascorreacavasso/Analista-de-Marketing
 Topo Importar, Validar dados, Selecionar período, Gerar relatório, Exportar feedback; esquerda filtros produto, campanha, canal, receita; centro KPIs, gráficos e laboratório A/B; direita cobertura, hipóteses, métodos, avisos e recomendações; rodapé importação/progresso. Botões Novo experimento, Fixar plano, Avaliar, Comparar, Aprovar recomendação pelo gerente. Grafo local de técnicas, versões, dados e decisões; efeitos FOTON identificados por receita/versão quando houver, sem atribuição causal automática.
 
 O editor FOTON não substitui a responsabilidade do especialista. Para aprendizado, aproveitar princípios de grafo ponderado do LAB_Arch-Neural-v15, com adaptador próprio e histórico privado; não importar memória de conversas ou executar código arbitrário. O aprendizado precisa de evidência, validação, versão e rollback. Ícone da aplicação permanece próprio. Nenhuma integração automaticamente operacional nesta revisão.
+
+
+## Revisão V4 — combinação de motores (17/12/2026)
+A especificação mais recente é complementada por [ARQUITETURA-COMBINADA-V4-20261217.md](ARQUITETURA-COMBINADA-V4-20261217.md), matriz operação→motor→contrato, integração própria/externa, bancadas e critérios de aceite. A correção de escopo de 17/12 prevalece; as funcionalidades históricas e testes anteriores permanecem. Este incremento é documental e não declara integrações implementadas.
