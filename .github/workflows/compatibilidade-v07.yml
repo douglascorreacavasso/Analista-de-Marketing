@@ -1,0 +1,42 @@
+name: Compatibilidade de dados V06 V07
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/compatibilidade-v07.yml'
+permissions:
+  contents: read
+jobs:
+  compat:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@v4
+        with:
+          ref: 6630559cf423914d492652e1f75a92f957f51898
+          path: baseline-v06
+      - name: Base real criada pelo código V0.6
+        shell: pwsh
+        run: |
+          $env:CI_DB = Join-Path $env:RUNNER_TEMP 'compat-v07.sqlite'
+          Push-Location baseline-v06
+          python -c "import os; from app.armazem import Armazem,CAMPOS; db=Armazem(os.environ['CI_DB']); p=db.criar('CI'); db.importar_texto(p,','.join(CAMPOS)+'\nfixture,1,C,P,site,A,2026-01-01,eventos_unicos_por_dia,100,20,3\n')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+      - name: Leitura e escrita pela V0.7 sem dependências opcionais
+        shell: pwsh
+        run: |
+          $env:CI_DB = Join-Path $env:RUNNER_TEMP 'compat-v07.sqlite'
+          python -c "import os; from app.armazem import Armazem,CAMPOS; from app.analitica import consultar; db=Armazem(os.environ['CI_DB']); p=db.criar('CI'); assert consultar(db,p)[1]['totais']['cliques']==20; db.importar_texto(p,','.join(CAMPOS)+'\nfixture,2,C,P,site,A,2026-01-02,eventos_unicos_por_dia,200,40,6\n'); assert consultar(db,p)[1]['totais']['cliques']==60"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Rollback de fonte para V0.6 e leitura dos dois registros
+        shell: pwsh
+        run: |
+          $env:CI_DB = Join-Path $env:RUNNER_TEMP 'compat-v07.sqlite'
+          Push-Location baseline-v06
+          python -c "import os; from app.armazem import Armazem,resumo; db=Armazem(os.environ['CI_DB']); p=db.criar('CI'); rows=db.consultar(p); assert len(rows)==2; assert resumo(rows)['totais']['cliques']==60; print('SQLITE_BACKWARD_COMPAT_OK: 2 linhas, 60 cliques')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
