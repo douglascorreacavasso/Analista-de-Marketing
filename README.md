@@ -4,3 +4,6 @@ Fundação local V0.1.0: primeira bancada de indicadores, sem IA. Python 3.10+ c
 
 ## V0.2 — rede especializada
 Chamadas reais da bancada e CLI `python -m app --entrada arquivo.json --chamada-id ID` registram experiências e falhas. Modo aula/autoteste isolados. `--resumo-rede`, `--avaliar EVENTO 1` (ou -1), `--exportar-experiencias pacote.json`. Feedback humano altera peso, não prova validade estatística. ID externo deduplica registro, não execução. Exportação proposta SkillExperiencePack sem conteúdo bruto; importação Nerael e seleção contextual pendentes.
+
+## Continuidade de 17/12/2026 — arquitetura ampliada
+[Documento técnico completo](documentos/ARQUITETURA-AMPLIADA.md) · [Espelho na DOCUMENTA-O-BASE](https://github.com/douglascorreacavasso/DOCUMENTA-O-BASE/blob/main/atualizacoes/2026-12-17/Analista-de-Marketing.md). A interface existente identifica-se como 0.5.0; nova operação candidata comparar_padroes (PatternReport), comparação descritiva pareada por contexto, botão de exemplo em modo aula. Testes em tests/test_padroes.py; não implica homologação ou release. A interface HTML V0.2 é referência paralela e não substitui a versão publicada. Execute python -m unittest discover -s tests -v para verificar.
