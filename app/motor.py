@@ -1,9 +1,11 @@
 import json
+from .campanhas import analisar
 
 def processar(texto):
     d=json.loads(texto)
     if not isinstance(d,dict):
         raise ValueError("Informe um objeto JSON.")
+    if d.get('tipo')=='analisar_campanha':return analisar(d)
     vals={}
     for k in ("impressoes","cliques","conversoes"):
         v=d.get(k)
