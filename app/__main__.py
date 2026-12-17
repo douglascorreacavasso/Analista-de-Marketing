@@ -23,9 +23,18 @@ def main():
     import argparse
     p=argparse.ArgumentParser()
     p.add_argument("--autoteste",action="store_true")
+    p.add_argument("--autoteste-integracoes",type=Path,help="Resultado de teste sintético local em JSON")
     p.add_argument("--entrada",type=Path)
     argumentos(p)
     a=p.parse_args()
+    if a.autoteste_integracoes:
+        from .analitica import agregar
+        from .incremental import aprender
+        from .dashboard_html import localizar
+        rows=[dict(impressoes=100,cliques=20,conversoes=3)]
+        r,m,e=agregar(rows)
+        inc=aprender([dict(dia=str(i),valor="A",expostos=100,eventos=k) for i,k in enumerate((10,20,30))])
+        a.autoteste_integracoes.write_text(json.dumps(dict(motor=m,erro=e,kpis=r,incremental=inc,echarts=bool(localizar())),ensure_ascii=False),encoding="utf-8");return
     if a.autoteste:
         print(json.dumps(processar(EXEMPLO),ensure_ascii=False));return
     if comando_rede(a,NAMESPACE):return
