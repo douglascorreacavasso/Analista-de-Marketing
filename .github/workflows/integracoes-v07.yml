@@ -1,0 +1,49 @@
+name: Integracoes V07
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'app/analitica.py'
+      - 'app/incremental.py'
+      - 'app/dashboard_html.py'
+      - 'app/mmm_poc.py'
+      - 'requirements-*.txt'
+      - 'empacotamento/benchmark_v07.py'
+      - 'tests/test_integracoes_v07.py'
+      - '.github/workflows/integracoes-v07.yml'
+permissions:
+  contents: read
+jobs:
+  analitica:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-analytics.txt
+      - run: npm install --no-save --ignore-scripts echarts@5.6.0
+      - run: python -m unittest discover -s tests -v
+      - run: python -m empacotamento.benchmark_v07
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-${{ matrix.os }}
+          path: evidencias-v07.json
+  mmm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-mmm.txt
+      - run: python -m app.mmm_poc --saida mmm-poc.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mmm-poc-sintetico
+          path: mmm-poc.json
