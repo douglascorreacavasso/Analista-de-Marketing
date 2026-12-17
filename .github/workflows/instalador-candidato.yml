@@ -1,0 +1,67 @@
+name: Instalador Windows candidato
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'app/**'
+      - 'installer/**'
+      - 'empacotamento/**'
+      - 'identidade_visual/**'
+      - '.github/workflows/instalador-candidato.yml'
+permissions:
+  contents: read
+concurrency:
+  group: instalador-candidato-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Testes antes do empacotamento
+        run: python -m unittest discover -s tests -v
+      - name: Compilar aplicativo
+        shell: pwsh
+        run: |
+          python -m pip install pyinstaller==6.11.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m PyInstaller --noconfirm --windowed --onedir --name AnalistaDeMarketing --paths . --add-data 'identidade_visual;identidade_visual' --icon identidade_visual/app.ico empacotamento/launcher.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compilar instalador único
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $iscc)) { choco install innosetup --yes --no-progress; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+          if (!(Test-Path $iscc)) { throw 'Compilador Inno Setup não encontrado' }
+          & $iscc installer/Analista.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Testar instalação e reinstalação preservando dados
+        shell: pwsh
+        run: |
+          $setup = (Resolve-Path dist-installer/Instalar_Analista_de_Marketing_Windows_x64.exe).Path
+          $target = Join-Path $env:LOCALAPPDATA 'Programs\Analista de Marketing'
+          $exe = Join-Path $target 'AnalistaDeMarketing.exe'
+          $data = Join-Path $env:LOCALAPPDATA 'Marketron.analista-marketing'
+          $sentinel = Join-Path $data 'ci-preservacao.txt'
+          $setupArgs = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-'
+          $proc = Start-Process -FilePath $setup -ArgumentList $setupArgs -Wait -PassThru
+          if ($proc.ExitCode -ne 0 -or !(Test-Path $exe)) { throw 'Falha na instalação' }
+          $proc = Start-Process -FilePath $exe -ArgumentList '--autoteste' -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw 'Autoteste empacotado falhou' }
+          New-Item -ItemType Directory -Force -Path $data | Out-Null
+          Set-Content -Path $sentinel -Value 'preservar'
+          $proc = Start-Process -FilePath $setup -ArgumentList $setupArgs -Wait -PassThru
+          if ($proc.ExitCode -ne 0 -or (Get-Content $sentinel) -ne 'preservar') { throw 'Reinstalação ou preservação falhou' }
+          $proc = Start-Process -FilePath $exe -ArgumentList '--autoteste' -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw 'Autoteste após reinstalação falhou' }
+          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+          Set-Content -Path dist-installer/SHA256SUMS.txt -Value "$hash  Instalar_Analista_de_Marketing_Windows_x64.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Analista-de-Marketing-Windows-x64-candidato
+          path: dist-installer/
+          if-no-files-found: error
