@@ -41,7 +41,7 @@ def main():
     if os.name=="nt":
         import ctypes
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(ID)
-    root=tk.Tk();root.title(NOME+" — 0.6.0 candidato");root.geometry("950x730");root.minsize(680,600);root.configure(bg="#0A1428")
+    root=tk.Tk();root.title(NOME+" — 0.7.0 candidato");root.geometry("950x730");root.minsize(680,600);root.configure(bg="#0A1428")
     from .tema import instalar
     instalar(root,COR)
     base=Path(__file__).resolve().parent.parent/"identidade_visual"
