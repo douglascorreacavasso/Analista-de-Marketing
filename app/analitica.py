@@ -24,7 +24,7 @@ def agregar(rows, preferir=True):
                     conversao_pct=100*v/c if c and v is not None else None,
                     limite="Somente linhas importadas; cobertura do calendário não verificada. Eventos podem repetir entre dias."),"DuckDB + Polars",None
     except Exception as exc:
-        return resumo(rows),"SQLite/Python",type(exc).__name__
+        return resumo(rows),"SQLite/Python",type(exc).__name__+": "+str(exc)[:200]
 
 def consultar(db, projeto, preferir=True, **filtros):
     rows=db.consultar(projeto,**filtros)
