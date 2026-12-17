@@ -3,6 +3,7 @@ import json
 import tkinter as tk
 from tkinter import ttk,filedialog,messagebox
 from .memoria import Memoria
+from .incremental import avaliar as aprender
 from .arquivos import ler_entrada,exportar_resultado
 
 def abrir(parent,path,pid,nome):
@@ -35,13 +36,16 @@ def abrir(parent,path,pid,nome):
     def refresh():
         table.delete(*table.get_children())
         for r in db.catalogo(pid):table.insert("","end",values=[r[k] for k in cols])
+    def resultado_incremental(f):
+        return aprender(db,pid,**{k:f[k] for k in ("produto_id","canal","atributo","metrica")})
     def importar():
         file=filedialog.askopenfilename(parent=w,filetypes=[("JSON","*.json")])
         if not file:return
         if not messagebox.askyesno("Dados autorizados","Confirma que o lote contém observações próprias agregadas, sem dados pessoais nem exemplos fictícios?",parent=w):return
         try:
-            r=db.registrar(pid,json.loads(ler_entrada(file)));invalidar();refresh()
-            escrever(f"Lote registrado: {r['novos']} novos, {r['repetidos']} repetidos. Reavalie a evidência.")
+            d=json.loads(ler_entrada(file));r=db.registrar(pid,d);invalidar();refresh()
+            inc=resultado_incremental(d)
+            escrever(f"Lote registrado: {r['novos']} novos, {r['repetidos']} repetidos.\n"+json.dumps(inc,ensure_ascii=False,indent=2))
         except Exception as exc:messagebox.showerror("Importação",str(exc),parent=w)
     def preencher(_):
         sel=table.selection()
@@ -54,7 +58,7 @@ def abrir(parent,path,pid,nome):
         try:
             f={k:v.get().strip() for k,v in vars.items()}
             r=db.avaliar(pid,**f);saved.update(filtros=f)
-            escrever(json.dumps(r,ensure_ascii=False,indent=2))
+            escrever(json.dumps(dict(evidencia=r,aprendizado=resultado_incremental(f)),ensure_ascii=False,indent=2))
         except Exception as exc:messagebox.showerror("Evidência",str(exc),parent=w)
     def exportar():
         try:
@@ -63,7 +67,7 @@ def abrir(parent,path,pid,nome):
             # Reavalia a base, inclusive importações por outras janelas.
             r=db.avaliar(pid,**f)
             file=filedialog.asksaveasfilename(parent=w,defaultextension=".json",initialfile="memoria-padroes.json",filetypes=[("JSON","*.json")])
-            if file:exportar_resultado(file,dict(projeto=nome,relatorio=r))
+            if file:exportar_resultado(file,dict(projeto=nome,relatorio=r,aprendizado=resultado_incremental(f)))
         except Exception as exc:messagebox.showerror("Exportação",str(exc),parent=w)
     for label,fn in (("Importar lote de padrões",importar),("Reavaliar evidência",avaliar),("Exportar relatório",exportar)):
         ttk.Button(bar,text=label,command=fn).pack(side="left",padx=(0,8))
