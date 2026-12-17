@@ -1,6 +1,7 @@
 """Benchmark reprodutível: consulta SQLite + agregação, e River prequential."""
 import json, time, statistics, tempfile, sqlite3, platform
 from pathlib import Path
+from contextlib import closing
 from app.armazem import Armazem
 from app.analitica import consultar
 from app.incremental import aprender
@@ -22,7 +23,7 @@ def main():
     for n in (10000,100000):
         with tempfile.TemporaryDirectory() as temp:
             db=Armazem(Path(temp)/"v07.sqlite");p=db.criar("Benchmark")
-            with sqlite3.connect(db.path) as c:
+            with closing(sqlite3.connect(db.path)) as c,c:
                 c.executemany("INSERT INTO eventos VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                     ((p,"fixture",str(i),"C","P","site",str(i),"2026-01-01","eventos_unicos_por_dia",1000,None if i%97==0 else i%100,i%10) for i in range(n)))
             a,ta=medir(db,p,False);b,tb=medir(db,p,True)
