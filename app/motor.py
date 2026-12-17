@@ -2,6 +2,7 @@ import json
 from .campanhas import analisar
 from .ab import avaliar
 from .padroes import comparar
+from .previsao import prever
 
 def processar(texto):
     d=json.loads(texto)
@@ -10,6 +11,7 @@ def processar(texto):
     if d.get('tipo')=='analisar_campanha':return analisar(d)
     if d.get('tipo')=='avaliar_ab':return avaliar(d)
     if d.get('tipo')=='comparar_padroes':return comparar(d)
+    if d.get('tipo')=='prever_cliques':return prever(d)
     vals={}
     for k in ("impressoes","cliques","conversoes"):
         v=d.get(k)
