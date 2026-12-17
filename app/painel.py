@@ -143,7 +143,12 @@ def abrir(root, path):
             nome=proj.get()
             ttk.Button(t,text="Exportar previsão e escopo",command=salvar).pack(pady=8)
         except Exception as exc:messagebox.showerror("Previsão",str(exc),parent=w)
-    for label,fn in (("Novo projeto",criar),("Importar CSV",importar),("Aplicar filtros",refresh),("Exportar resumo",exportar),("Prever 7 dias",previsao)):
+    def memoria():
+        try:
+            from .painel_memoria import abrir
+            abrir(w,path,id_projeto(),proj.get())
+        except Exception as exc:messagebox.showerror("Memória",str(exc),parent=w)
+    for label,fn in (("Novo projeto",criar),("Importar CSV",importar),("Aplicar filtros",refresh),("Exportar resumo",exportar),("Prever 7 dias",previsao),("Memória",memoria)):
         ttk.Button(acoes,text=label,command=fn).pack(side="left",padx=(0,7))
     combo.bind("<<ComboboxSelected>>",lambda _:refresh())
     canvas.bind("<Configure>",lambda _:grafico())
