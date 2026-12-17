@@ -13,3 +13,6 @@ Chamadas reais da bancada e CLI `python -m app --entrada arquivo.json --chamada-
 
 ## Instalador candidato compilado e validado em CI
 Execução https://github.com/douglascorreacavasso/Analista-de-Marketing/actions/runs/50116023033 concluída com sucesso. PyInstaller e Inno Setup compilaram o EXE; instalação silenciosa em runner Windows, autoteste do executável, reinstalação da mesma versão, preservação de arquivo sentinela no diretório de dados e novo autoteste passaram. Artefato ZIP de 10.357.859 bytes, contém EXE único e SHA256SUMS.txt: https://github.com/douglascorreacavasso/Analista-de-Marketing/actions/runs/50116023033/artifacts/17142594924 . Artefato temporário do Actions, não release oficial nem homologação integral de atualização entre versões/rollback/GUI Windows.
+
+## V0.7.0 candidata — rodada 1/5
+[Relatório técnico e benchmarks](documentos/RODADA-V070.md). DuckDB/Polars sobre SQLite, dashboard ECharts offline, River na memória e PoC PyMC-Marketing isolada. Instale requirements-analytics.txt para execução por fonte com motores; requirements-mmm.txt é opcional separado. O instalador V0.6 acima permanece como baseline; V0.7 depende da homologação da nova CI.
