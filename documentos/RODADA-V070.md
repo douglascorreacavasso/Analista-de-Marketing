@@ -52,3 +52,6 @@ Nenhuma declarada 100% homologada nesta revisão; 15 com alguma função parcial
 | 24 | Validação | Parcial: validação de dados, testes CI; falta homologação PTSA |
 | 25 | Modo aula | Parcial: exemplos isolados; falta tutorial completo |
 As 80 capacidades permanecem inventário-alvo, não módulos concluídos. Próxima prioridade: integração MARKETRON (contratos, ingestão agregada CMP/VA e retorno versionado de PatternReport/ForecastReport, teste ponta a ponta sem dados pessoais), seguida de otimização colunar e bancadas especializadas.
+
+## Confirmação ECharts offline
+Job 154552056167, execução 50123629896: navegador real em modo offline renderizou três séries ECharts, canvas presente, zero erros JavaScript e zero requisições HTTP/HTTPS. Artefato com HTML autoportante e PNG de execução sintética: https://github.com/douglascorreacavasso/Analista-de-Marketing/actions/runs/50123629896/artifacts/17148927322 . Os benchmarks Windows e Ubuntu estão disponíveis na execução 50123477746, artefatos 17149795545 e 17149011069. 
