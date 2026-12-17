@@ -113,7 +113,37 @@ def abrir(root, path):
             if arquivo:
                 exportar_resultado(arquivo,dict(tipo="CampaignSummary",schema_version="1.0",projeto=proj.get(),filtros=f,**resumo(rows)))
         except Exception as exc: messagebox.showerror("Exportação",str(exc),parent=w)
-    for label,fn in (("Novo projeto",criar),("Importar CSV",importar),("Aplicar filtros",refresh),("Exportar resumo",exportar)):
+    def previsao():
+        try:
+            from .previsao import prever
+            f={k:v.get().strip() for k,v in campos.items()}
+            if not all(f[k] for k in ("inicio","fim","canal","campanha")):
+                raise ValueError("Selecione início, fim, canal e campanha exatos para prever.")
+            from datetime import date,timedelta
+            start,end=date.fromisoformat(f["inicio"]),date.fromisoformat(f["fim"])
+            if not 0<=(end-start).days<366: raise ValueError("Janela de até 366 dias.")
+            groups=defaultdict(list)
+            for r in db.consultar(id_projeto(),**f):groups[r["dia"]].append(r)
+            contextos={ (r["produto_id"],r["variante_id"]) for rs in groups.values() for r in rs }
+            obs=[]
+            for i in range((end-start).days+1):
+                dia=(start+timedelta(days=i)).isoformat();rs=groups.get(dia,[])
+                cobertura={(r["produto_id"],r["variante_id"]) for r in rs}==contextos
+                obs.append(dict(dia=dia,cliques=resumo(rs)["totais"]["cliques"] if cobertura else None))
+            r=prever(dict(natureza="proprio_autorizado",escopo=f["campanha"][:128],horizonte=7,observacoes=obs))
+            import json
+            t=tk.Toplevel(w);t.title("Previsão exploratória");t.geometry("720x520")
+            box=tk.Text(t,wrap="word");box.pack(fill="both",expand=True,padx=12,pady=12)
+            box.insert("1.0",json.dumps(r,ensure_ascii=False,indent=2));box.configure(state="disabled")
+            def salvar():
+                try:
+                    arq=filedialog.asksaveasfilename(parent=t,defaultextension=".json",initialfile="forecast-report.json",filetypes=[("JSON","*.json")])
+                    if arq:exportar_resultado(arq,dict(relatorio=r,projeto=nome,filtros=f))
+                except Exception as exc:messagebox.showerror("Exportação",str(exc),parent=t)
+            nome=proj.get()
+            ttk.Button(t,text="Exportar previsão e escopo",command=salvar).pack(pady=8)
+        except Exception as exc:messagebox.showerror("Previsão",str(exc),parent=w)
+    for label,fn in (("Novo projeto",criar),("Importar CSV",importar),("Aplicar filtros",refresh),("Exportar resumo",exportar),("Prever 7 dias",previsao)):
         ttk.Button(acoes,text=label,command=fn).pack(side="left",padx=(0,7))
     combo.bind("<<ComboboxSelected>>",lambda _:refresh())
     canvas.bind("<Configure>",lambda _:grafico())
