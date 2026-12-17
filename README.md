@@ -7,3 +7,6 @@ Chamadas reais da bancada e CLI `python -m app --entrada arquivo.json --chamada-
 
 ## Continuidade de 17/12/2026 — arquitetura ampliada
 [Documento técnico completo](documentos/ARQUITETURA-AMPLIADA.md) · [Espelho na DOCUMENTA-O-BASE](https://github.com/douglascorreacavasso/DOCUMENTA-O-BASE/blob/main/atualizacoes/2026-12-17/Analista-de-Marketing.md). A interface existente identifica-se como 0.5.0; nova operação candidata comparar_padroes (PatternReport), comparação descritiva pareada por contexto, botão de exemplo em modo aula. Testes em tests/test_padroes.py; não implica homologação ou release. A interface HTML V0.2 é referência paralela e não substitui a versão publicada. Execute python -m unittest discover -s tests -v para verificar.
+
+## V0.6.0 candidata — Central de campanhas
+[Documentação da rodada](documentos/RODADA-V060.md). Projetos persistentes, importação CSV transacional, filtros, KPIs, gráfico de cliques e previsão exploratória validada por backtest cronológico. Desmarque Modo Aula para abrir a base própria. Testes e instalador são requisitos independentes; ainda não é release homologada.
