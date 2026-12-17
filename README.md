@@ -10,3 +10,6 @@ Chamadas reais da bancada e CLI `python -m app --entrada arquivo.json --chamada-
 
 ## V0.6.0 candidata — Central de campanhas
 [Documentação da rodada](documentos/RODADA-V060.md). Projetos persistentes, importação CSV transacional, filtros, KPIs, gráfico de cliques e previsão exploratória validada por backtest cronológico. Desmarque Modo Aula para abrir a base própria. Testes e instalador são requisitos independentes; ainda não é release homologada.
+
+## Instalador candidato compilado e validado em CI
+Execução https://github.com/douglascorreacavasso/Analista-de-Marketing/actions/runs/50116023033 concluída com sucesso. PyInstaller e Inno Setup compilaram o EXE; instalação silenciosa em runner Windows, autoteste do executável, reinstalação da mesma versão, preservação de arquivo sentinela no diretório de dados e novo autoteste passaram. Artefato ZIP de 10.357.859 bytes, contém EXE único e SHA256SUMS.txt: https://github.com/douglascorreacavasso/Analista-de-Marketing/actions/runs/50116023033/artifacts/17142594924 . Artefato temporário do Actions, não release oficial nem homologação integral de atualização entre versões/rollback/GUI Windows.
