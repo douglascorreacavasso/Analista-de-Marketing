@@ -32,7 +32,7 @@ def main():
     if a.entrada:
         raw=ler_entrada(a.entrada)
         obj=json.loads(raw)
-        if isinstance(obj,dict) and obj.get("tipo")=="comparar_padroes" and obj.get("natureza")=="demonstrativo":
+        if isinstance(obj,dict) and obj.get("tipo") in ("comparar_padroes","prever_cliques") and obj.get("natureza")=="demonstrativo":
             print(json.dumps(processar(raw),ensure_ascii=False));return
         r,eid=rede_local(NAMESPACE).executar(SERVICO,processar,raw,"externa",a.chamada_id)
         print(json.dumps({**r,"experiencia_id":eid},ensure_ascii=False));return
@@ -69,8 +69,8 @@ def main():
     def exportar():
         try:
             r=sessao.obter(entrada.get("1.0","end-1c"),modo.get())
-            if r.get("tipo") not in ("AnalysisReport","ABReport","PatternReport"):raise ValueError("Use a entrada estruturada de campanha ou A/B.")
-            path=filedialog.asksaveasfilename(initialfile={"ABReport":"ab-report.json","PatternReport":"pattern-report.json","AnalysisReport":"analysis.json"}[r["tipo"]],defaultextension=".json",filetypes=[("JSON","*.json")])
+            if r.get("tipo") not in ("AnalysisReport","ABReport","PatternReport","ForecastReport"):raise ValueError("Use a entrada estruturada de campanha ou A/B.")
+            path=filedialog.asksaveasfilename(initialfile={"ABReport":"ab-report.json","PatternReport":"pattern-report.json","ForecastReport":"forecast-report.json","AnalysisReport":"analysis.json"}[r["tipo"]],defaultextension=".json",filetypes=[("JSON","*.json")])
             if path:
                 exportar_resultado(path,r);messagebox.showinfo("Exportação","Pacote salvo. Importe no Marketron.")
         except Exception as exc:messagebox.showerror("Exportação",str(exc))
@@ -82,7 +82,7 @@ def main():
         try:
             e=entrada.get("1.0","end-1c")
             obj=json.loads(e)
-            if isinstance(obj,dict) and obj.get("tipo")=="comparar_padroes" and obj.get("natureza")=="demonstrativo" and not modo.get():
+            if isinstance(obj,dict) and obj.get("tipo") in ("comparar_padroes","prever_cliques") and obj.get("natureza")=="demonstrativo" and not modo.get():
                 raise ValueError("Dados demonstrativos exigem Modo Aula.")
             if modo.get():r=processar(e)
             else:
@@ -133,6 +133,8 @@ def main():
     ttk.Button(arquivos,text="Padrões — exemplo",command=exemplo_padroes).pack(side="left",padx=8)
     def central():
         try:
+            if modo.get():
+                messagebox.showinfo("Central de campanhas","Desmarque Modo Aula para abrir a base persistente de dados próprios.");return
             from .painel import abrir
             from .experiencia import pasta_dados
             abrir(root,pasta_dados(NAMESPACE)/"campanhas.sqlite")
