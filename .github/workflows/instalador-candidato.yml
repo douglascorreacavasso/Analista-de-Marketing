@@ -10,6 +10,7 @@ on:
       - '.github/workflows/instalador-candidato.yml'
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: instalador-candidato-${{ github.ref }}
   cancel-in-progress: true
@@ -24,12 +25,21 @@ jobs:
           python-version: '3.12'
       - name: Testes antes do empacotamento
         run: python -m unittest discover -s tests -v
+      - name: Instalar motores e ECharts
+        run: |
+          python -m pip install -r requirements-analytics.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm install --no-save --ignore-scripts echarts@5.6.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Force assets | Out-Null
+          Copy-Item node_modules/echarts/dist/echarts.min.js assets/
+          Copy-Item node_modules/echarts/LICENSE assets/ECharts-LICENSE.txt
       - name: Compilar aplicativo
         shell: pwsh
         run: |
           python -m pip install pyinstaller==6.11.1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m PyInstaller --noconfirm --windowed --onedir --name AnalistaDeMarketing --paths . --add-data 'identidade_visual;identidade_visual' --icon identidade_visual/app.ico empacotamento/launcher.py
+          python -m PyInstaller --noconfirm --windowed --onedir --name AnalistaDeMarketing --paths . --add-data 'identidade_visual;identidade_visual' --add-data 'assets;assets' --collect-all river --collect-all polars --collect-all duckdb --collect-all pyarrow --icon identidade_visual/app.ico empacotamento/launcher.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Compilar instalador único
         shell: pwsh
@@ -39,6 +49,16 @@ jobs:
           if (!(Test-Path $iscc)) { throw 'Compilador Inno Setup não encontrado' }
           & $iscc installer/Analista.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/download-artifact@v4
+        with:
+          name: Analista-de-Marketing-Windows-x64-candidato
+          run-id: 50116023033
+          github-token: ${{ github.token }}
+          path: baseline-installer
+      - uses: actions/checkout@v4
+        with:
+          ref: 6630559cf423914d492652e1f75a92f957f51898
+          path: baseline-src
       - name: Testar instalação e reinstalação preservando dados
         shell: pwsh
         run: |
@@ -48,6 +68,16 @@ jobs:
           $data = Join-Path $env:LOCALAPPDATA 'Marketron.analista-marketing'
           $sentinel = Join-Path $data 'ci-preservacao.txt'
           $setupArgs = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-'
+          $old = (Resolve-Path baseline-installer/Instalar_Analista_de_Marketing_Windows_x64.exe).Path
+          $proc = Start-Process -FilePath $old -ArgumentList $setupArgs -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw 'Instalação V0.6 falhou' }
+          $proc = Start-Process -FilePath $exe -ArgumentList '--autoteste' -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw 'Autoteste V0.6 falhou' }
+          $env:CI_DB = Join-Path $data 'campanhas.sqlite'
+          Push-Location baseline-src
+          python -c "import os; from app.armazem import Armazem,CAMPOS; a=Armazem(os.environ['CI_DB']); p=a.criar('CI'); a.importar_texto(p,','.join(CAMPOS)+'\nfixture,1,C,P,site,A,2026-01-01,eventos_unicos_por_dia,100,20,3\n')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
           $proc = Start-Process -FilePath $setup -ArgumentList $setupArgs -Wait -PassThru
           if ($proc.ExitCode -ne 0 -or !(Test-Path $exe)) { throw 'Falha na instalação' }
           $proc = Start-Process -FilePath $exe -ArgumentList '--autoteste' -Wait -PassThru
@@ -58,6 +88,22 @@ jobs:
           if ($proc.ExitCode -ne 0 -or (Get-Content $sentinel) -ne 'preservar') { throw 'Reinstalação ou preservação falhou' }
           $proc = Start-Process -FilePath $exe -ArgumentList '--autoteste' -Wait -PassThru
           if ($proc.ExitCode -ne 0) { throw 'Autoteste após reinstalação falhou' }
+          $out = Join-Path $env:RUNNER_TEMP 'integracoes-empacotadas.json'
+          $proc = Start-Process -FilePath $exe -ArgumentList ('--autoteste-integracoes "'+$out+'"') -Wait -PassThru
+          if ($proc.ExitCode -ne 0 -or !(Test-Path $out)) { throw 'Autoteste integrado falhou' }
+          $r = Get-Content $out -Raw | ConvertFrom-Json
+          if ($r.motor -ne 'DuckDB + Polars' -or $r.incremental.motor -notlike 'River*' -or !$r.echarts) { throw 'Motores não incluídos no EXE' }
+          Copy-Item $out dist-installer/
+          python -c "import os; from app.armazem import Armazem; a=Armazem(os.environ['CI_DB']); p=a.criar('CI'); assert a.consultar(p)[0]['cliques']==20"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $proc = Start-Process -FilePath $old -ArgumentList $setupArgs -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw 'Rollback manual via instalador V0.6 falhou' }
+          Push-Location baseline-src
+          python -c "import os; from app.armazem import Armazem; a=Armazem(os.environ['CI_DB']); p=a.criar('CI'); assert a.consultar(p)[0]['cliques']==20"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Pop-Location
+          $proc = Start-Process -FilePath $exe -ArgumentList '--autoteste' -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw 'Autoteste após rollback falhou' }
           $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
           Set-Content -Path dist-installer/SHA256SUMS.txt -Value "$hash  Instalar_Analista_de_Marketing_Windows_x64.exe"
       - uses: actions/upload-artifact@v4
