@@ -30,7 +30,11 @@ def main():
         print(json.dumps(processar(EXEMPLO),ensure_ascii=False));return
     if comando_rede(a,NAMESPACE):return
     if a.entrada:
-        r,eid=rede_local(NAMESPACE).executar(SERVICO,processar,ler_entrada(a.entrada),"externa",a.chamada_id)
+        raw=ler_entrada(a.entrada)
+        obj=json.loads(raw)
+        if isinstance(obj,dict) and obj.get("tipo")=="comparar_padroes" and obj.get("natureza")=="demonstrativo":
+            print(json.dumps(processar(raw),ensure_ascii=False));return
+        r,eid=rede_local(NAMESPACE).executar(SERVICO,processar,raw,"externa",a.chamada_id)
         print(json.dumps({**r,"experiencia_id":eid},ensure_ascii=False));return
     import tkinter as tk
     from tkinter import ttk,messagebox,filedialog
@@ -65,8 +69,8 @@ def main():
     def exportar():
         try:
             r=sessao.obter(entrada.get("1.0","end-1c"),modo.get())
-            if r.get("tipo") not in ("AnalysisReport","ABReport"):raise ValueError("Use a entrada estruturada de campanha ou A/B.")
-            path=filedialog.asksaveasfilename(initialfile="ab-report.json" if r["tipo"]=="ABReport" else "analysis.json",defaultextension=".json",filetypes=[("JSON","*.json")])
+            if r.get("tipo") not in ("AnalysisReport","ABReport","PatternReport"):raise ValueError("Use a entrada estruturada de campanha ou A/B.")
+            path=filedialog.asksaveasfilename(initialfile={"ABReport":"ab-report.json","PatternReport":"pattern-report.json","AnalysisReport":"analysis.json"}[r["tipo"]],defaultextension=".json",filetypes=[("JSON","*.json")])
             if path:
                 exportar_resultado(path,r);messagebox.showinfo("Exportação","Pacote salvo. Importe no Marketron.")
         except Exception as exc:messagebox.showerror("Exportação",str(exc))
@@ -77,6 +81,9 @@ def main():
         limpar_saida()
         try:
             e=entrada.get("1.0","end-1c")
+            obj=json.loads(e)
+            if isinstance(obj,dict) and obj.get("tipo")=="comparar_padroes" and obj.get("natureza")=="demonstrativo" and not modo.get():
+                raise ValueError("Dados demonstrativos exigem Modo Aula.")
             if modo.get():r=processar(e)
             else:
                 r,eid=rede_local(NAMESPACE).executar(SERVICO,processar,e)
@@ -117,6 +124,13 @@ def main():
             except Exception as exc:messagebox.showerror("A/B",str(exc),parent=w)
         ttk.Button(w,text="Avaliar grupos",command=carregar).pack(pady=12)
     ttk.Button(arquivos,text="Laboratório A/B",command=laboratorio_ab).pack(side="left",padx=8)
+
+    def exemplo_padroes():
+        d=dict(tipo="comparar_padroes",produto_id="P-demo",canal="site",atributo="cor",valor_a="azul",valor_b="verde",inicio="2026-01-01",fim="2026-01-01",metrica="ctr",natureza="demonstrativo",observacoes=[])
+        for v,k in (("azul",10),("verde",20)):
+            d["observacoes"].append(dict(origem_id=v,produto_id="P-demo",canal="site",campanha_id="C-demo",contexto_id="X",dia="2026-01-01",valor=v,expostos=100,eventos=k,natureza="demonstrativo",unidade="eventos_unicos_por_dia"))
+        modo.set(True);limpar_saida();entrada.delete("1.0","end");entrada.insert("1.0",json.dumps(d,ensure_ascii=False,indent=2));executar()
+    ttk.Button(arquivos,text="Padrões — exemplo",command=exemplo_padroes).pack(side="left",padx=8)
 
     ttk.Label(root,text="02  ·  Resultado da operação",style="Section.TLabel").pack(anchor="w",padx=22,pady=(4,0))
     saida.pack(fill="both",expand=True,padx=22,pady=14);exemplo();root.mainloop()
