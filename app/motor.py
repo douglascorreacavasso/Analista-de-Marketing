@@ -1,6 +1,7 @@
 import json
 from .campanhas import analisar
 from .ab import avaliar
+from .padroes import comparar
 
 def processar(texto):
     d=json.loads(texto)
@@ -8,6 +9,7 @@ def processar(texto):
         raise ValueError("Informe um objeto JSON.")
     if d.get('tipo')=='analisar_campanha':return analisar(d)
     if d.get('tipo')=='avaliar_ab':return avaliar(d)
+    if d.get('tipo')=='comparar_padroes':return comparar(d)
     vals={}
     for k in ("impressoes","cliques","conversoes"):
         v=d.get(k)
