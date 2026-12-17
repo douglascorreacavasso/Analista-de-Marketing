@@ -1,4 +1,4 @@
-#define AppVersion "0.6.0"
+#define AppVersion "0.7.0"
 [Setup]
 AppId={{08C80D1B-0F5E-4F92-9A1C-81A0E2EB0B60}
 AppName=Analista de Marketing
