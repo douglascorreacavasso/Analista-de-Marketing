@@ -41,7 +41,7 @@ def main():
     if os.name=="nt":
         import ctypes
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(ID)
-    root=tk.Tk();root.title(NOME+" — 0.5.0");root.geometry("950x730");root.minsize(680,600);root.configure(bg="#0A1428")
+    root=tk.Tk();root.title(NOME+" — 0.6.0 candidato");root.geometry("950x730");root.minsize(680,600);root.configure(bg="#0A1428")
     from .tema import instalar
     instalar(root,COR)
     base=Path(__file__).resolve().parent.parent/"identidade_visual"
@@ -131,6 +131,13 @@ def main():
             d["observacoes"].append(dict(origem_id=v,produto_id="P-demo",canal="site",campanha_id="C-demo",contexto_id="X",dia="2026-01-01",valor=v,expostos=100,eventos=k,natureza="demonstrativo",unidade="eventos_unicos_por_dia"))
         modo.set(True);limpar_saida();entrada.delete("1.0","end");entrada.insert("1.0",json.dumps(d,ensure_ascii=False,indent=2));executar()
     ttk.Button(arquivos,text="Padrões — exemplo",command=exemplo_padroes).pack(side="left",padx=8)
+    def central():
+        try:
+            from .painel import abrir
+            from .experiencia import pasta_dados
+            abrir(root,pasta_dados(NAMESPACE)/"campanhas.sqlite")
+        except Exception as exc:messagebox.showerror("Central de campanhas",str(exc))
+    ttk.Button(barra,text="Central de campanhas",command=central).grid(row=0,column=2,sticky="w",padx=8)
 
     ttk.Label(root,text="02  ·  Resultado da operação",style="Section.TLabel").pack(anchor="w",padx=22,pady=(4,0))
     saida.pack(fill="both",expand=True,padx=22,pady=14);exemplo();root.mainloop()
