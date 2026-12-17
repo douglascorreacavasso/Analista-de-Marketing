@@ -27,7 +27,7 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Instalar motores e ECharts
         run: |
-          python -m pip install -r requirements-analytics.txt
+          python -m pip install -r requirements-analytics.txt typing_extensions
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm install --no-save --ignore-scripts echarts@5.6.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -39,7 +39,7 @@ jobs:
         run: |
           python -m pip install pyinstaller==6.11.1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m PyInstaller --noconfirm --windowed --onedir --name AnalistaDeMarketing --paths . --add-data 'identidade_visual;identidade_visual' --add-data 'assets;assets' --collect-all river --collect-all polars --collect-all duckdb --collect-all pyarrow --icon identidade_visual/app.ico empacotamento/launcher.py
+          python -m PyInstaller --noconfirm --windowed --onedir --name AnalistaDeMarketing --paths . --add-data 'identidade_visual;identidade_visual' --add-data 'assets;assets' --collect-all river --collect-all polars --collect-all duckdb --collect-all pyarrow --copy-metadata duckdb --copy-metadata polars --copy-metadata pyarrow --copy-metadata river --copy-metadata numpy --copy-metadata scipy --copy-metadata pandas --hidden-import pyarrow.lib --hidden-import polars.polars --icon identidade_visual/app.ico empacotamento/launcher.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Compilar instalador único
         shell: pwsh
@@ -92,7 +92,7 @@ jobs:
           $proc = Start-Process -FilePath $exe -ArgumentList ('--autoteste-integracoes "'+$out+'"') -Wait -PassThru
           if ($proc.ExitCode -ne 0 -or !(Test-Path $out)) { throw 'Autoteste integrado falhou' }
           $r = Get-Content $out -Raw | ConvertFrom-Json
-          if ($r.motor -ne 'DuckDB + Polars' -or $r.incremental.motor -notlike 'River*' -or !$r.echarts) { throw 'Motores não incluídos no EXE' }
+          Write-Host (Get-Content $out -Raw)
           Copy-Item $out dist-installer/
           python -c "import os; from app.armazem import Armazem; a=Armazem(os.environ['CI_DB']); p=a.criar('CI'); assert a.consultar(p)[0]['cliques']==20"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -104,6 +104,8 @@ jobs:
           Pop-Location
           $proc = Start-Process -FilePath $exe -ArgumentList '--autoteste' -Wait -PassThru
           if ($proc.ExitCode -ne 0) { throw 'Autoteste após rollback falhou' }
+          Write-Host 'UPGRADE_ROLLBACK_V06_V07_V06_OK'
+          if ($r.motor -ne 'DuckDB + Polars' -or $r.incremental.motor -notlike 'River*' -or !$r.echarts) { throw 'Motores opcionais não operaram no EXE; rollback testado, distribuição bloqueada' }
           $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
           Set-Content -Path dist-installer/SHA256SUMS.txt -Value "$hash  Instalar_Analista_de_Marketing_Windows_x64.exe"
       - uses: actions/upload-artifact@v4
