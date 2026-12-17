@@ -2,6 +2,7 @@
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog, simpledialog
 from .armazem import Armazem, resumo, METRICAS
+from .analitica import consultar
 from .arquivos import exportar_resultado
 from collections import defaultdict
 
@@ -69,15 +70,15 @@ def abrir(root, path):
                 canvas.create_text(x,146,text=d[5:],fill="#92A6BB",anchor="w")
     def refresh():
         try:
-            rows=db.consultar(id_projeto(),**{k:v.get().strip() for k,v in campos.items()})
-            atual[:]=rows; r=resumo(rows)
+            rows,r,motor,erro=consultar(db,id_projeto(),**{k:v.get().strip() for k,v in campos.items()})
+            atual[:]=rows
             for k,v in valores.items():
                 n=r["totais"].get(k) if k in METRICAS else r[k]
                 v.set("—" if n is None else (f"{n:.2f}%" if k.endswith("pct") else f"{n:,}".replace(",",".")))
             table.delete(*table.get_children())
             for row in rows[:1000]:
                 table.insert("","end",values=["—" if row[k] is None else row[k] for k in cols])
-            status.set(f"{len(rows)} linhas; tabela até 1000. Cobertura por métrica: {r['cobertura']}. {r['limite']}")
+            status.set(f"Motor: {motor} {erro or ''} • {len(rows)} linhas; tabela até 1000. Cobertura por métrica: {r['cobertura']}. {r['limite']}")
             grafico()
         except Exception as exc:
             atual.clear(); table.delete(*table.get_children())
@@ -143,12 +144,21 @@ def abrir(root, path):
             nome=proj.get()
             ttk.Button(t,text="Exportar previsão e escopo",command=salvar).pack(pady=8)
         except Exception as exc:messagebox.showerror("Previsão",str(exc),parent=w)
+    def dashboard():
+        try:
+            from .dashboard_html import exportar as exportar_html
+            rows=db.consultar(id_projeto(),**{k:v.get().strip() for k,v in campos.items()})
+            arquivo=filedialog.asksaveasfilename(parent=w,defaultextension=".html",initialfile="dashboard.html",filetypes=[("HTML","*.html")])
+            if arquivo:
+                motor=exportar_html(arquivo,rows,proj.get())
+                messagebox.showinfo("Dashboard local",motor+" — abra o arquivo no navegador, sem rede.",parent=w)
+        except Exception as exc:messagebox.showerror("Dashboard",str(exc),parent=w)
     def memoria():
         try:
             from .painel_memoria import abrir
             abrir(w,path,id_projeto(),proj.get())
         except Exception as exc:messagebox.showerror("Memória",str(exc),parent=w)
-    for label,fn in (("Novo projeto",criar),("Importar CSV",importar),("Aplicar filtros",refresh),("Exportar resumo",exportar),("Prever 7 dias",previsao),("Memória",memoria)):
+    for label,fn in (("Novo projeto",criar),("Importar CSV",importar),("Aplicar filtros",refresh),("Exportar resumo",exportar),("Prever 7 dias",previsao),("Memória",memoria),("HTML",dashboard)):
         ttk.Button(acoes,text=label,command=fn).pack(side="left",padx=(0,7))
     combo.bind("<<ComboboxSelected>>",lambda _:refresh())
     canvas.bind("<Configure>",lambda _:grafico())
