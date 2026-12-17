@@ -68,3 +68,7 @@ Critérios: não duplicar eventos; rejeitar contexto/unidade incompatíveis; aus
 
 ## 10. Estado
 Publicado nesta etapa: módulo de comparação, integração ao motor/GUI/CLI, testes de unidade adicionados, documentação. Pendente: executar e confirmar regressão completa, migração da interface HTML, auditoria de licenças, integração de motores externos e internos, persistência analítica multi-projetos, 25 bancadas completas, capturas da nova execução, instalador e release Windows. A referência normativa é https://github.com/douglascorreacavasso/DOCUMENTA-O-BASE/blob/main/PROTOCOLO.md e PTSA_PROTOCOLO_V1.0.md. A documentação anterior deve ser conservada; versões e evidências reais são distintas de planejamento.
+
+
+## Evidência posterior de CI — 17/12/2026
+Execução GitHub Actions **50089482946**, commit `a6c205c19c5650e352cc0945cfad68768027383b`: jobs Ubuntu e Windows concluídos com sucesso. Logs consultados: **20 testes aprovados em cada sistema**, incluindo os nove novos de padrões; compileall e python -m app --autoteste concluídos. Evidência: https://github.com/douglascorreacavasso/Analista-de-Marketing/actions/runs/50089482946 . Isto confirma regressão automatizada nessa revisão, não teste visual da GUI, instalador, homologação integral PTSA ou execução com dados reais. O clone local não pôde ser realizado devido à resolução DNS do ambiente; a publicação foi feita pela conexão GitHub e verificada por leitura de volta.
