@@ -37,7 +37,7 @@ def main():
     if os.name=="nt":
         import ctypes
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(ID)
-    root=tk.Tk();root.title(NOME+" — 0.4.0");root.geometry("950x730");root.minsize(680,540);root.configure(bg="#0A1428")
+    root=tk.Tk();root.title(NOME+" — 0.5.0");root.geometry("950x730");root.minsize(680,540);root.configure(bg="#0A1428")
     base=Path(__file__).resolve().parent.parent/"identidade_visual"
     logo=tk.PhotoImage(file=str(base/"logo.png"));root.iconphoto(True,logo)
     if os.name=="nt":root.iconbitmap(str(base/"app.ico"))
@@ -62,8 +62,8 @@ def main():
     def exportar():
         try:
             r=sessao.obter(entrada.get("1.0","end-1c"),modo.get())
-            if r.get("tipo")!="AnalysisReport":raise ValueError("Use a entrada estruturada que produz AnalysisReport.")
-            path=filedialog.asksaveasfilename(initialfile="analysis.json",defaultextension=".json",filetypes=[("JSON","*.json")])
+            if r.get("tipo") not in ("AnalysisReport","ABReport"):raise ValueError("Use a entrada estruturada de campanha ou A/B.")
+            path=filedialog.asksaveasfilename(initialfile="ab-report.json" if r["tipo"]=="ABReport" else "analysis.json",defaultextension=".json",filetypes=[("JSON","*.json")])
             if path:
                 exportar_resultado(path,r);messagebox.showinfo("Exportação","Pacote salvo. Importe no Marketron.")
         except Exception as exc:messagebox.showerror("Exportação",str(exc))
@@ -88,5 +88,32 @@ def main():
     arquivos=ttk.Frame(root);arquivos.pack(fill="x",padx=22,pady=(0,8))
     ttk.Button(arquivos,text="Importar arquivo",command=importar).pack(side="left")
     ttk.Button(arquivos,text="Exportar AnalysisReport",command=exportar).pack(side="left",padx=8)
+    def laboratorio_ab():
+        w=tk.Toplevel(root);w.title("Laboratório A/B");w.geometry("700x620");w.transient(root);w.grab_set()
+        ttk.Label(w,text="Comparação de dois grupos independentes — horizonte fixo",wraplength=630).pack(pady=12)
+        campos={}
+        painel=ttk.Frame(w);painel.pack(fill="x",padx=18)
+        for i,(k,label,valor) in enumerate([("experimento_id","Experimento",""),("a_id","Grupo A","A"),("a_n","Expostos A",""),("a_k","Eventos A",""),("b_id","Grupo B","B"),("b_n","Expostos B",""),("b_k","Eventos B",""),("efeito","Efeito mínimo (p.p.)","1")]):
+            ttk.Label(painel,text=label).grid(row=i,column=0,sticky="w",pady=4)
+            v=tk.StringVar(value=valor);campos[k]=v;ttk.Entry(painel,textvariable=v).grid(row=i,column=1,sticky="ew")
+        painel.columnconfigure(1,weight=1)
+        met=tk.StringVar(value="ctr")
+        ttk.Label(painel,text="Métrica primária").grid(row=8,column=0,sticky="w")
+        ttk.Combobox(painel,textvariable=met,values=("ctr","conversao"),state="readonly").grid(row=8,column=1,sticky="ew")
+        checks={}
+        for k,label in [("randomizado","Alocação aleatória"),("grupos_independentes","Grupos independentes, eventos únicos"),("horizonte_encerrado","Horizonte fixado e coleta encerrada"),("metrica_predefinida","Métrica definida antes da coleta")]:
+            v=tk.BooleanVar(value=False);checks[k]=v;ttk.Checkbutton(w,text=label,variable=v).pack(anchor="w",padx=18,pady=3)
+        def carregar():
+            try:
+                p={"tipo":"avaliar_ab","experimento_id":campos["experimento_id"].get(),"metrica":met.get(),
+                   "efeito_minimo_pp":float(campos["efeito"].get().replace(",",".")),
+                   "grupos":[{"id":campos[k+"_id"].get(),"expostos":int(campos[k+"_n"].get()),"eventos":int(campos[k+"_k"].get())} for k in ("a","b")],
+                   **{k:v.get() for k,v in checks.items()}}
+                raw=json.dumps(p,ensure_ascii=False,indent=2);processar(raw)
+                limpar_saida();entrada.delete("1.0","end");entrada.insert("1.0",raw);w.destroy();executar()
+            except Exception as exc:messagebox.showerror("A/B",str(exc),parent=w)
+        ttk.Button(w,text="Avaliar grupos",command=carregar).pack(pady=12)
+    ttk.Button(arquivos,text="Laboratório A/B",command=laboratorio_ab).pack(side="left",padx=8)
+
     saida.pack(fill="both",expand=True,padx=22,pady=14);exemplo();root.mainloop()
 if __name__=="__main__":main()
