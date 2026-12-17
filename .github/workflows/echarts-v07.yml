@@ -1,0 +1,26 @@
+name: ECharts offline V07
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'app/dashboard_html.py'
+      - 'empacotamento/teste_echarts.py'
+      - '.github/workflows/echarts-v07.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-save --ignore-scripts echarts@5.6.0
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m empacotamento.teste_echarts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-echarts-offline
+          path: evidencias-echarts/
