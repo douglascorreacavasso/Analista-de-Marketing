@@ -1,0 +1,11 @@
+{
+  "nome": "Analista de Marketing",
+  "versao": "0.1.0",
+  "fonte": "instalador-candidato.yml",
+  "artefato": "Analista-de-Marketing-Windows-x64-candidato",
+  "arquivos": [
+    "*.exe"
+  ],
+  "prerelease": true,
+  "observacao": "Instalador candidato do workflow do repositório."
+}
