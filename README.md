@@ -16,3 +16,6 @@ Execução https://github.com/douglascorreacavasso/Analista-de-Marketing/actions
 
 ## V0.7.0 candidata — rodada 1/5
 [Relatório técnico e benchmarks](documentos/RODADA-V070.md). DuckDB/Polars sobre SQLite, dashboard ECharts offline, River na memória e PoC PyMC-Marketing isolada. Instale requirements-analytics.txt para execução por fonte com motores; requirements-mmm.txt é opcional separado. O instalador V0.6 acima permanece como baseline; V0.7 depende da homologação da nova CI.
+
+## V0.7.1 candidata - CAIN R24 na recuperacao descritiva
+[Provas, limites e arquitetura](documentos/CAIN-R24-PADROES.md).
