@@ -24,9 +24,18 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--autoteste",action="store_true")
     p.add_argument("--autoteste-integracoes",type=Path,help="Resultado de teste sintético local em JSON")
+    p.add_argument("--autoteste-cain",type=Path,help="Resultado de teste CAIN sintetico sem persistencia")
     p.add_argument("--entrada",type=Path)
     argumentos(p)
     a=p.parse_args()
+    if a.autoteste_cain:
+        d=dict(tipo="comparar_padroes",produto_id="P-demo",canal="site",atributo="cor",valor_a="A",valor_b="B",inicio="2026-01-01",fim="2026-01-02",metrica="ctr",natureza="demonstrativo",observacoes=[])
+        for i,valor in enumerate(("A","B")):
+            d["observacoes"].append(dict(origem_id=valor,produto_id="P-demo",canal="site",campanha_id="C-demo",contexto_id="X",dia=f"2026-01-0{i+1}",valor=valor,expostos=100,eventos=10,natureza="demonstrativo",unidade="eventos_unicos_por_dia"))
+        result=processar(json.dumps(d))
+        if result.get("cain_exploracao",{}).get("estado")!="cobertura_descritiva_recuperada":raise RuntimeError("CAIN smoke failed")
+        with a.autoteste_cain.open("x",encoding="utf-8") as f:json.dump(result,f,ensure_ascii=False)
+        return
     if a.autoteste_integracoes:
         from .analitica import agregar
         from .incremental import aprender
@@ -43,14 +52,16 @@ def main():
         obj=json.loads(raw)
         if isinstance(obj,dict) and obj.get("tipo") in ("comparar_padroes","prever_cliques") and obj.get("natureza")=="demonstrativo":
             print(json.dumps(processar(raw),ensure_ascii=False));return
-        r,eid=rede_local(NAMESPACE).executar(SERVICO,processar,raw,"externa",a.chamada_id)
+        r,eid=rede_local(NAMESPACE).executar(SERVICO,lambda raw:processar(raw,cain_persist="consult"),raw,"externa",a.chamada_id)
+        from .cain_marketing import persistir_resultado
+        if persistir_resultado(r) is False:r={**r,"cain_memoria":"nao_registrada"}
         print(json.dumps({**r,"experiencia_id":eid},ensure_ascii=False));return
     import tkinter as tk
     from tkinter import ttk,messagebox,filedialog
     if os.name=="nt":
         import ctypes
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(ID)
-    root=tk.Tk();root.title(NOME+" — 0.7.0 candidato");root.geometry("950x730");root.minsize(680,600);root.configure(bg="#0A1428")
+    root=tk.Tk();root.title(NOME+" — 0.7.1 CAIN candidato");root.geometry("950x730");root.minsize(680,600);root.configure(bg="#0A1428")
     from .tema import instalar
     instalar(root,COR)
     base=Path(__file__).resolve().parent.parent/"identidade_visual"
@@ -95,7 +106,9 @@ def main():
                 raise ValueError("Dados demonstrativos exigem Modo Aula.")
             if modo.get():r=processar(e)
             else:
-                r,eid=rede_local(NAMESPACE).executar(SERVICO,processar,e)
+                r,eid=rede_local(NAMESPACE).executar(SERVICO,lambda raw:processar(raw,cain_persist="consult"),e)
+                from .cain_marketing import persistir_resultado
+                if persistir_resultado(r) is False:r={**r,"cain_memoria":"nao_registrada"}
                 r={**r,"experiencia_id":eid}
                 registrar(Path(os.environ.get("LOCALAPPDATA",str(Path.home()/".local/share")))/ID/"dados.sqlite",e,r)
             sessao.guardar(e,r,modo.get())

@@ -4,13 +4,17 @@ from .ab import avaliar
 from .padroes import comparar
 from .previsao import prever
 
-def processar(texto):
+def processar(texto,cain_persist=False):
     d=json.loads(texto)
     if not isinstance(d,dict):
         raise ValueError("Informe um objeto JSON.")
     if d.get('tipo')=='analisar_campanha':return analisar(d)
     if d.get('tipo')=='avaliar_ab':return avaliar(d)
-    if d.get('tipo')=='comparar_padroes':return comparar(d)
+    if d.get('tipo')=='comparar_padroes':
+        base=comparar(d)
+        if base['evidencia']!='E0_dados_insuficientes':return base
+        from .cain_marketing import fallback
+        return fallback(d,base,cain_persist)
     if d.get('tipo')=='prever_cliques':return prever(d)
     vals={}
     for k in ("impressoes","cliques","conversoes"):
